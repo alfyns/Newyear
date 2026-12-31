@@ -54,7 +54,7 @@ button, a, .card, .photo-card, .lyric-line {
   touch-action: manipulation;
 }
 
-/* Warm acoustic twilight ambient pulse synced gently while song plays */
+/* Soft warm twilight tint (static — zero GPU animation cost) */
 body.song-playing::before {
   content: '';
   position: fixed;
@@ -62,11 +62,7 @@ body.song-playing::before {
   z-index: 1;
   pointer-events: none;
   background: radial-gradient(ellipse 75% 55% at 50% 85%, rgba(214, 152, 92, 0.08), rgba(182, 82, 118, 0.05) 45%, transparent 75%);
-  animation: songBreath 3.33s ease-in-out infinite alternate;
-}
-@keyframes songBreath {
-  from { opacity: 0.45; }
-  to { opacity: 1; }
+  opacity: 0.75;
 }
 
 body.locked {
@@ -85,32 +81,12 @@ body.locked {
 #sky { z-index: 0; }
 #fx { z-index: 7; }
 
-/* Authentic 35mm cinema film grain */
-.grain {
-  position: fixed;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
-  z-index: 8;
-  pointer-events: none;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  animation: grainShift 0.55s steps(3) infinite;
-}
-
-@keyframes grainShift {
-  0% { transform: translate(0, 0); }
-  33% { transform: translate(-2%, 1.5%); }
-  66% { transform: translate(1.8%, -1.5%); }
-  100% { transform: translate(0, 0); }
-}
-
 .vignette {
   position: fixed;
   inset: 0;
   z-index: 6;
   pointer-events: none;
-  background: radial-gradient(ellipse 85% 80% at 50% 48%, transparent 45%, rgba(2, 4, 10, 0.72) 100%);
+  background: radial-gradient(ellipse 85% 80% at 50% 48%, transparent 48%, rgba(2, 4, 10, 0.62) 100%);
 }
 
 /* Anamorphic letterbox curtains */
@@ -190,9 +166,7 @@ body.playing .hud {
   padding: 8px 15px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
-  background: rgba(6, 11, 26, 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(6, 11, 26, 0.78);
   color: var(--moon);
   font: 500 0.72rem/1 var(--sans);
   letter-spacing: 0.16em;
@@ -314,12 +288,10 @@ body.playing .rail {
 }
 .intro-aura {
   position: absolute;
-  width: min(72vw, 560px);
-  height: min(72vw, 560px);
+  width: min(76vw, 560px);
+  height: min(76vw, 560px);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 236, 212, 0.14) 0%, rgba(140, 170, 224, 0.06) 42%, transparent 72%);
-  filter: blur(18px);
-  animation: breath 7s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(245, 236, 212, 0.14) 0%, rgba(140, 170, 224, 0.06) 40%, transparent 70%);
   pointer-events: none;
 }
 @keyframes breath {
@@ -396,25 +368,23 @@ body.playing .rail {
   margin-top: 4px;
 }
 
-/* Staggered After Effects text entrance */
+/* GPU-only silky reveal (no expensive blur repaints on phones!) */
 .intro-el {
   opacity: 0;
-  filter: blur(12px);
-  transform: translateY(18px) scale(1.03);
-  animation: aeIn 1.45s var(--ease-ae) forwards;
+  transform: translateY(16px);
+  animation: aeIn 1s var(--ease-ae) forwards;
 }
-.intro-inner .intro-el:nth-child(1) { animation-delay: 0.2s; }
-.intro-inner .intro-el:nth-child(3) { animation-delay: 0.55s; }
-.intro-inner .intro-el:nth-child(4) { animation-delay: 1.05s; }
-.intro-inner .intro-el:nth-child(5) { animation-delay: 1.35s; }
-.intro-inner .intro-el:nth-child(6) { animation-delay: 1.7s; }
-.intro-inner .intro-el:nth-child(7) { animation-delay: 2.05s; }
+.intro-inner .intro-el:nth-child(1) { animation-delay: 0.12s; }
+.intro-inner .intro-el:nth-child(3) { animation-delay: 0.35s; }
+.intro-inner .intro-el:nth-child(4) { animation-delay: 0.65s; }
+.intro-inner .intro-el:nth-child(5) { animation-delay: 0.85s; }
+.intro-inner .intro-el:nth-child(6) { animation-delay: 1.05s; }
+.intro-inner .intro-el:nth-child(7) { animation-delay: 1.25s; }
 
 @keyframes aeIn {
   to {
     opacity: 1;
-    filter: blur(0);
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -500,25 +470,22 @@ main {
   padding: clamp(72px, 10svh, 120px) clamp(20px, 5vw, 56px);
 }
 
-/* Gentle cinematic fade-and-focus reveal */
+/* Silky GPU fade-and-rise reveal (zero lag on mobile!) */
 .rv {
   opacity: 0;
-  filter: blur(8px);
-  transform: translateY(18px);
+  transform: translateY(16px);
   transition:
-    opacity 1.15s var(--ease-ae),
-    filter 1.15s var(--ease-ae),
-    transform 1.15s var(--ease-ae);
+    opacity 0.85s var(--ease-ae),
+    transform 0.85s var(--ease-ae);
 }
 .scene.on .rv {
   opacity: 1;
-  filter: blur(0);
   transform: translateY(0);
 }
-.scene.on .rv:nth-child(2) { transition-delay: 0.12s; }
-.scene.on .rv:nth-child(3) { transition-delay: 0.24s; }
-.scene.on .rv:nth-child(4) { transition-delay: 0.36s; }
-.scene.on .rv:nth-child(5) { transition-delay: 0.48s; }
+.scene.on .rv:nth-child(2) { transition-delay: 0.08s; }
+.scene.on .rv:nth-child(3) { transition-delay: 0.16s; }
+.scene.on .rv:nth-child(4) { transition-delay: 0.24s; }
+.scene.on .rv:nth-child(5) { transition-delay: 0.32s; }
 
 /* ---------------- Scene 1 · Hero Title Card (Original clean glow style) ---------------- */
 .hero-scene {
@@ -786,7 +753,6 @@ h2 em {
 .photo-bg-glow {
   position: absolute;
   border-radius: 50%;
-  filter: blur(26px);
   pointer-events: none;
   z-index: 1;
 }
@@ -853,7 +819,6 @@ h2 em {
 .img-c {
   -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--rad), transparent calc(var(--rad) + 22%));
   mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--rad), transparent calc(var(--rad) + 22%));
-  will-change: mask-image, -webkit-mask-image;
 }
 
 /* Soft moonlight mist dissolving the bottom crop line seamlessly */
@@ -950,12 +915,11 @@ h2 em {
 }
 .poster-moon-corona {
   position: absolute;
-  inset: -38%;
+  inset: -42%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 246, 214, 0.38) 0%, rgba(140, 170, 224, 0.14) 42%, transparent 72%);
-  filter: blur(18px);
-  animation: breath 6.5s ease-in-out infinite alternate;
-  transition: background 1.2s var(--ease-ae), transform 1.4s var(--ease-ae), opacity 1s;
+  background: radial-gradient(circle, rgba(255, 246, 214, 0.34) 0%, rgba(140, 170, 224, 0.12) 42%, transparent 70%);
+  pointer-events: none;
+  transition: background 0.9s var(--ease-ae), transform 0.9s var(--ease-ae);
 }
 .poster-moon-ring {
   position: absolute;
@@ -1084,34 +1048,31 @@ h2 em {
   pointer-events: none;
   overflow: visible;
 }
+/* Soft non-blurred atmospheric cloud ellipses on mobile GPU */
 .cloud {
   position: absolute;
   border-radius: 50%;
-  filter: blur(26px);
 }
 .cloud-1 {
-  width: 66%;
-  height: 110%;
-  left: -8%;
+  width: 72%;
+  height: 118%;
+  left: -10%;
   bottom: -24%;
-  background: radial-gradient(ellipse at center, rgba(16, 28, 60, 0.92), rgba(7, 13, 32, 0.72) 60%, transparent 80%);
-  animation: cloudDriftA 18s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at center, rgba(16, 28, 60, 0.92) 0%, rgba(7, 13, 32, 0.65) 45%, transparent 72%);
 }
 .cloud-2 {
-  width: 72%;
-  height: 115%;
-  right: -10%;
+  width: 76%;
+  height: 122%;
+  right: -12%;
   bottom: -26%;
-  background: radial-gradient(ellipse at center, rgba(22, 34, 68, 0.88), rgba(6, 11, 28, 0.68) 60%, transparent 80%);
-  animation: cloudDriftB 21s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at center, rgba(22, 34, 68, 0.88) 0%, rgba(6, 11, 28, 0.62) 45%, transparent 72%);
 }
 .cloud-3 {
-  width: 58%;
-  height: 74%;
-  left: 21%;
+  width: 64%;
+  height: 82%;
+  left: 18%;
   bottom: 0;
-  background: radial-gradient(ellipse at center, rgba(245, 236, 212, 0.2), rgba(140, 170, 224, 0.08) 55%, transparent 78%);
-  animation: cloudDriftA 15s ease-in-out infinite alternate-reverse;
+  background: radial-gradient(ellipse at center, rgba(245, 236, 212, 0.18) 0%, rgba(140, 170, 224, 0.08) 42%, transparent 70%);
 }
 .cloud-fade {
   position: absolute;
@@ -1170,10 +1131,8 @@ h2 em {
   padding: clamp(16px, 3vw, 26px) clamp(12px, 2vw, 20px);
   border-radius: 22px;
   border: 1px solid var(--glass-border);
-  background: linear-gradient(160deg, rgba(255, 250, 240, 0.08), rgba(8, 14, 34, 0.58));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 250, 240, 0.18);
+  background: linear-gradient(160deg, rgba(255, 250, 240, 0.09), rgba(8, 14, 34, 0.84));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 250, 240, 0.16);
   transition: transform 0.35s var(--ease-ae), border-color 0.35s;
 }
 .count-unit:hover {
@@ -1257,9 +1216,7 @@ h2 em {
 .card-front {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(245, 236, 212, 0.13), transparent 55%),
-    linear-gradient(155deg, rgba(20, 30, 62, 0.85) 0%, rgba(8, 12, 28, 0.94) 100%);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+    linear-gradient(155deg, rgba(20, 30, 62, 0.94) 0%, rgba(8, 12, 28, 0.97) 100%);
   gap: 18px;
 }
 .envelope-lines {
@@ -1391,9 +1348,7 @@ h2 em {
   padding: 15px 22px;
   border-radius: 999px;
   border: 1px solid rgba(245, 236, 212, 0.28);
-  background: rgba(8, 14, 34, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(8, 14, 34, 0.85);
   color: var(--moon-bright);
   font: 400 1rem/1.2 var(--sans); /* >=16px prevents iOS Safari auto-zoom */
   outline: none;
@@ -1527,9 +1482,7 @@ h2 em {
   padding: 10px 20px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
-  background: rgba(8, 14, 34, 0.84);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(8, 14, 34, 0.92);
   color: var(--moon-bright);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
@@ -1557,9 +1510,8 @@ h2 em {
   pointer-events: none;
   opacity: 0;
   transition: opacity 1s var(--ease-ae);
-  --lb-op: 1;      /* JS drives 1 → 0.17 smoothly on scroll */
-  --lb-blur: 0px;  /* JS drives 0px → 1.4px smoothly on scroll */
-  --lb-wash: 0.72; /* Spotify deep slate-blue wash fades smoothly into moonlight sky */
+  --lb-op: 1;      /* JS drives 1 → 0.15 smoothly on scroll */
+  --lb-wash: 0.86; /* Spotify deep slate-blue wash fades smoothly into moonlight sky */
 }
 body.playing .spotify-bg {
   opacity: 1;
@@ -1586,10 +1538,9 @@ body.playing.lyrics-focus .spotify-bg {
   overflow: hidden;
   padding: 0 clamp(26px, 8vw, 118px) 90px;
   opacity: var(--lb-op);
-  filter: blur(var(--lb-blur));
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 78%, transparent 96%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 78%, transparent 96%);
-  will-change: opacity, filter;
+  will-change: opacity;
 }
 
 .spotify-list {
@@ -1668,11 +1619,9 @@ body.playing:not(.lyrics-focus) .lyrics-cue {
   gap: clamp(12px, 3vw, 22px);
   padding: 10px 18px;
   border-radius: 999px;
-  border: 1px solid rgba(245, 236, 212, 0.14);
-  background: rgba(5, 8, 16, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(245, 236, 212, 0.16);
+  background: rgba(8, 12, 22, 0.94);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.9s var(--ease-ae) 0.35s, transform 0.9s var(--ease-ae) 0.35s;

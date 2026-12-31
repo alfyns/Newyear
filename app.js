@@ -139,9 +139,12 @@
   }
   buildMoonTexture();
 
-  // Renders lit lunar phase (0.15 = crescent, 0.5 = half, 1.0 = full) onto phaseBuf
+  // Renders lit lunar phase (cached — only redraws when phase visibly changes!)
+  let lastMoonPhaseDrawn = -1;
   function renderMoonPhase(phase) {
     const p = clamp(phase, 0.08, 1);
+    if (Math.abs(p - lastMoonPhaseDrawn) < 0.008) return;
+    lastMoonPhaseDrawn = p;
     const c = phaseBuf.getContext('2d');
     const cx = MOON_RES / 2, cy = MOON_RES / 2, r = MOON_RES * 0.46;
     c.clearRect(0, 0, MOON_RES, MOON_RES);
@@ -177,54 +180,56 @@
      Canvas Resize & Population
      ------------------------------------------------------------------- */
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const isMob = window.innerWidth <= 640;
+    DPR = Math.min(window.devicePixelRatio || 1, isMob ? 1.25 : 1.5);
     W = window.innerWidth;
     H = window.innerHeight;
     for (const cv of [sky, fx]) {
-      cv.width = W * DPR;
-      cv.height = H * DPR;
+      cv.width = Math.floor(W * DPR);
+      cv.height = Math.floor(H * DPR);
       cv.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0);
     }
 
-    const starCount = Math.min(260, Math.floor((W * H) / 4800));
+    const starCap = isMob ? 85 : 145;
+    const starCount = Math.min(starCap, Math.floor((W * H) / (isMob ? 4200 : 7500)));
     stars = Array.from({ length: starCount }, () => {
       const layer = R();
       const isHero = R() > 0.94;
       return {
         x: R() * W,
         y: R() * H,
-        r: isHero ? 1.5 + R() * 1.1 : 0.4 + layer * 1.25,
-        depth: 0.25 + layer * 0.85,
+        r: isHero ? 1.45 + R() * 0.9 : 0.45 + layer * 1.15,
+        depth: 0.25 + layer * 0.75,
         phase: R() * Math.PI * 2,
-        speed: 0.0007 + R() * 0.0018,
+        speed: 0.0007 + R() * 0.0016,
         hue: R() > 0.78 ? '#cfe0ff' : R() > 0.88 ? '#ffecc4' : '#ffffff',
         hero: isHero,
       };
     });
 
-    const bokehCount = Math.min(20, Math.floor(W / 75));
+    const bokehCount = isMob ? 8 : 14;
     bokeh = Array.from({ length: bokehCount }, () => ({
       x: R() * W,
       y: R() * H,
-      r: 1.5 + R() * 4.2,
-      vy: -(0.1 + R() * 0.22),
-      vx: (R() - 0.5) * 0.12,
-      alpha: 0.06 + R() * 0.18,
+      r: 1.6 + R() * 3.6,
+      vy: -(0.1 + R() * 0.2),
+      vx: (R() - 0.5) * 0.1,
+      alpha: 0.07 + R() * 0.16,
       phase: R() * Math.PI * 2,
       warm: R() > 0.4,
     }));
 
-    // Dreamy fairy-tale fireflies meandering quietly around twilight margins
-    const ffCount = Math.min(7, Math.floor(W / 180));
+    // Quiet fireflies meandering near edges
+    const ffCount = isMob ? 4 : 6;
     fireflies = Array.from({ length: ffCount }, () => ({
       cx: R() < 0.5 ? R() * W * 0.34 : W - R() * W * 0.34,
       cy: R() * H,
-      rx: 28 + R() * 64,
-      ry: 20 + R() * 46,
-      spd: 0.00035 + R() * 0.0005,
+      rx: 24 + R() * 52,
+      ry: 18 + R() * 38,
+      spd: 0.00035 + R() * 0.00045,
       phase: R() * Math.PI * 2,
       pulse: R() * Math.PI * 2,
-      r: 1.6 + R() * 1.4,
+      r: 1.5 + R() * 1.1,
     }));
   }
 
@@ -512,30 +517,52 @@
     lyricsList.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
   }
 
-  // Smoothly blend Spotify lyrics from foreground (top) → subtle moonlit background (scrolled)!
+  // Smoothly blend Spotify lyrics from foreground → subtle moonlit background (dirty-checked, zero blur!)
+  let lastBlendY = -1;
+  let lastFocusState = null;
   function updateLyricsBlend() {
     if (!spotifyBg) return;
-    const b = clamp(window.scrollY / (H * 0.72), 0, 1);
-    const op = lerp(1.0, 0.16, b);
-    const blur = lerp(0, 1.4, b);
+    const sy = window.scrollY;
+    if (Math.abs(sy - lastBlendY) < 2) return;
+    lastBlendY = sy;
+    const b = clamp(sy / (H * 0.72), 0, 1);
+    const op = lerp(1.0, 0.15, b);
     const wash = lerp(0.86, 0.0, b);
     spotifyBg.style.setProperty('--lb-op', op.toFixed(3));
-    spotifyBg.style.setProperty('--lb-blur', `${blur.toFixed(2)}px`);
     spotifyBg.style.setProperty('--lb-wash', wash.toFixed(3));
-    document.body.classList.toggle('lyrics-focus', b < 0.22);
+    const focused = b < 0.22;
+    if (focused !== lastFocusState) {
+      lastFocusState = focused;
+      document.body.classList.toggle('lyrics-focus', focused);
+    }
   }
-  addEventListener('resize', () => centerActiveLyric(activeLyricIdx));
+  addEventListener('resize', () => {
+    lastBlendY = -1;
+    centerActiveLyric(activeLyricIdx);
+  });
 
+  let lastPctStr = '';
+  let lastSecStr = '';
   function syncLyricsUI() {
     if (!bgMusic) return;
     const t = bgMusic.currentTime;
     const rel = clamp(t - SONG_START, 0, SONG_LEN);
 
-    // Progress bar & timecode
+    // Dirty-checked progress bar & timecode (zero wasted layout writes!)
     if (lyricsProgress) {
-      lyricsProgress.style.width = `${((rel / SONG_LEN) * 100).toFixed(2)}%`;
+      const pctStr = `${((rel / SONG_LEN) * 100).toFixed(1)}%`;
+      if (pctStr !== lastPctStr) {
+        lastPctStr = pctStr;
+        lyricsProgress.style.width = pctStr;
+      }
     }
-    if (mpCur) mpCur.textContent = fmtTime(rel);
+    if (mpCur) {
+      const secStr = fmtTime(rel);
+      if (secStr !== lastSecStr) {
+        lastSecStr = secStr;
+        mpCur.textContent = secStr;
+      }
+    }
 
     // Find active line index
     let idx = -1;
@@ -1053,14 +1080,23 @@
       });
     }
 
-    // Update photo B&W → Colour cursor reveal + subtle camera depth + 60fps lyrics blend/sync
-    updatePhotoReveals();
-    updateCameraMotion();
-    updateLyricsBlend();
-    if (usingSong && bgMusic && !bgMusic.paused) syncLyricsUI();
+    if (!document.hidden) {
+      updatePhotoReveals();
+      updateCameraMotion();
+      updateLyricsBlend();
+      if (usingSong && bgMusic && !bgMusic.paused) syncLyricsUI();
+    }
 
-    requestAnimationFrame(render);
+    if (!document.hidden) {
+      requestAnimationFrame(render);
+    }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      lastT = performance.now();
+      requestAnimationFrame(render);
+    }
+  });
   requestAnimationFrame(render);
 
   /* -------------------------------------------------------------------
@@ -1213,48 +1249,56 @@
     for (const card of photoCards) {
       const isPoster = card.classList.contains('poster-figure');
       const isLit = card._touching || card._toggled;
-      // Photos A & B: colour spotlight under cursor/tap.
-      // Finale "Nammal": whole couple blooms into warm living colour!
       const target = isLit ? (isPoster ? 155 : (card._toggled && !card._touching ? 155 : 34)) : 0;
 
-      // Smooth mask inertia (position + radius both lerp!)
+      const prevRad = card._rad;
+      const prevCx = card._cx;
+      const prevCy = card._cy;
       const rate = isPoster && isLit ? 0.055 : (isLit ? 0.14 : 0.085);
       card._rad = lerp(card._rad, target, rate);
       card._cx = lerp(card._cx, card._tx, 0.18);
       card._cy = lerp(card._cy, card._ty, 0.18);
-      card.style.setProperty('--rad', `${card._rad.toFixed(1)}%`);
-      card.style.setProperty('--x', `${card._cx.toFixed(1)}%`);
-      card.style.setProperty('--y', `${card._cy.toFixed(1)}%`);
+
+      // Snap cleanly so idle cards incur zero CSS writes
+      if (Math.abs(card._rad - target) < 0.12) card._rad = target;
+      if (Math.abs(card._cx - card._tx) < 0.12) card._cx = card._tx;
+      if (Math.abs(card._cy - card._ty) < 0.12) card._cy = card._ty;
+
+      if (Math.abs(card._rad - prevRad) > 0.05) card.style.setProperty('--rad', `${card._rad.toFixed(1)}%`);
+      if (Math.abs(card._cx - prevCx) > 0.05) card.style.setProperty('--x', `${card._cx.toFixed(1)}%`);
+      if (Math.abs(card._cy - prevCy) > 0.05) card.style.setProperty('--y', `${card._cy.toFixed(1)}%`);
     }
   }
 
   /* -------------------------------------------------------------------
-     Subtle, calm camera depth (no jerky tilts or overdone effects)
+     Subtle, calm camera depth (dirty-checked — zero wasted DOM writes!)
      ------------------------------------------------------------------- */
   const heroContent = $('.hero-content');
+  const heroSec = $('#hero');
   const posterMoon = $('.poster-moon');
+  const posterSecEl = $('#scene-3');
+  let lastCamY = -1;
 
   function updateCameraMotion() {
     if (REDUCED) return;
+    const sy = window.scrollY;
+    if (Math.abs(sy - lastCamY) < 2) return;
+    lastCamY = sy;
 
-    // Gentle hero drift on scroll (now starts after the opening lyrics screen!)
-    if (heroContent) {
-      const heroSec = $('#hero');
-      if (heroSec) {
-        const b = heroSec.getBoundingClientRect();
+    if (heroContent && heroSec) {
+      const b = heroSec.getBoundingClientRect();
+      if (b.bottom > 0 && b.top < H) {
         const k = clamp(-b.top / (H * 0.9), 0, 1);
         heroContent.style.transform = `translate3d(0, ${(k * -28).toFixed(1)}px, 0)`;
         heroContent.style.opacity = `${(1 - k * 0.9).toFixed(3)}`;
       }
     }
 
-    // Soft vertical moon parallax behind Photo C
-    if (posterMoon) {
-      const sec = $('#scene-3');
-      if (sec) {
-        const b = sec.getBoundingClientRect();
+    if (posterMoon && posterSecEl) {
+      const b = posterSecEl.getBoundingClientRect();
+      if (b.bottom > 0 && b.top < H) {
         const prog = clamp((b.top + b.height * 0.5 - H * 0.5) / H, -1, 1);
-        posterMoon.style.setProperty('--moon-py', `${(prog * 26).toFixed(1)}px`);
+        posterMoon.style.setProperty('--moon-py', `${(prog * 22).toFixed(1)}px`);
       }
     }
   }
