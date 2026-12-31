@@ -817,8 +817,8 @@ h2 em {
   filter: contrast(1.04) brightness(0.98);
 }
 .img-c {
-  -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--rad), transparent calc(var(--rad) + 22%));
-  mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--rad), transparent calc(var(--rad) + 22%));
+  -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--rad), transparent calc(var(--rad) + 14%));
+  mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--rad), transparent calc(var(--rad) + 14%));
 }
 
 /* Soft moonlight mist dissolving the bottom crop line seamlessly */

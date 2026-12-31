@@ -1249,7 +1249,7 @@
     for (const card of photoCards) {
       const isPoster = card.classList.contains('poster-figure');
       const isLit = card._touching || card._toggled;
-      const target = isLit ? (isPoster ? 155 : (card._toggled && !card._touching ? 155 : 28)) : 0;
+      const target = isLit ? (isPoster ? 155 : 22) : 0;
 
       const prevRad = card._rad;
       const prevCx = card._cx;
