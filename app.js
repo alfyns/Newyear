@@ -1138,12 +1138,13 @@
     card._tx = 50;
     card._ty = 36;
     card._touching = false;
+    card._toggled = false; // enables clean tap-to-reveal on mobile touchscreens!
 
     const updatePointer = (e) => {
       const b = card.getBoundingClientRect();
       const xPct = clamp(((e.clientX - b.left) / b.width) * 100, 0, 100);
       const yPct = clamp(((e.clientY - b.top) / b.height) * 100, 0, 100);
-      const wasTouching = card._touching;
+      const wasActive = card._touching || card._toggled;
       card._touching = true;
       card._tx = xPct;
       card._ty = yPct;
@@ -1152,17 +1153,26 @@
       card.style.setProperty('--my', `${yPct}%`);
 
       if (isPoster) {
-        if (!wasTouching) setNammalState(true, xPct, yPct);
+        if (!wasActive) setNammalState(true, xPct, yPct);
         else if (R() > 0.72) spawnNammalSpark(xPct, yPct);
-      } else if (!REDUCED) {
-        // Very gentle subtle card tilt on desktop editorial cards
+      } else if (!REDUCED && e.pointerType === 'mouse') {
+        // Gentle tilt only for desktop mouse pointers
         const nx = (xPct - 50) / 50;
         const ny = (yPct - 50) / 50;
         card.style.transform = `rotateX(${-ny * 3}deg) rotateY(${nx * 3}deg)`;
       }
     };
 
-    const resetPointer = () => {
+    const resetPointer = (e) => {
+      if (e && e.pointerType === 'touch') {
+        // On phones, keep colour/moon-awakening revealed after a tap until tapped again!
+        card._touching = false;
+        if (!card._toggled) {
+          card.classList.remove('touching');
+          if (isPoster) setNammalState(false);
+        }
+        return;
+      }
       card._touching = false;
       card.classList.remove('touching');
       if (isPoster) {
@@ -1172,9 +1182,28 @@
       }
     };
 
-    card.addEventListener('pointerenter', updatePointer);
-    card.addEventListener('pointermove', updatePointer);
-    card.addEventListener('pointerdown', updatePointer);
+    card.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse') updatePointer(e);
+    });
+    card.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse' || e.buttons > 0 || card._touching) updatePointer(e);
+    });
+    card.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') {
+        const b = card.getBoundingClientRect();
+        const xPct = clamp(((e.clientX - b.left) / b.width) * 100, 0, 100);
+        const yPct = clamp(((e.clientY - b.top) / b.height) * 100, 0, 100);
+        card._toggled = !card._toggled;
+        card._tx = xPct;
+        card._ty = yPct;
+        card.classList.toggle('touching', card._toggled);
+        if (isPoster) {
+          setNammalState(card._toggled, xPct, yPct);
+        }
+      } else {
+        updatePointer(e);
+      }
+    });
     card.addEventListener('pointerleave', resetPointer);
     card.addEventListener('pointerup', resetPointer);
     card.addEventListener('pointercancel', resetPointer);
@@ -1183,12 +1212,13 @@
   function updatePhotoReveals() {
     for (const card of photoCards) {
       const isPoster = card.classList.contains('poster-figure');
-      // Photos A & B: local colour spotlight under cursor.
-      // Finale "Nammal": whole couple blooms into warm living colour from your touch!
-      const target = card._touching ? (isPoster ? 155 : 34) : 0;
+      const isLit = card._touching || card._toggled;
+      // Photos A & B: colour spotlight under cursor/tap.
+      // Finale "Nammal": whole couple blooms into warm living colour!
+      const target = isLit ? (isPoster ? 155 : (card._toggled && !card._touching ? 155 : 34)) : 0;
 
       // Smooth mask inertia (position + radius both lerp!)
-      const rate = isPoster && card._touching ? 0.055 : (card._touching ? 0.14 : 0.085);
+      const rate = isPoster && isLit ? 0.055 : (isLit ? 0.14 : 0.085);
       card._rad = lerp(card._rad, target, rate);
       card._cx = lerp(card._cx, card._tx, 0.18);
       card._cy = lerp(card._cy, card._ty, 0.18);
