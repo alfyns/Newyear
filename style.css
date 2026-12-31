@@ -853,25 +853,28 @@ h2 em {
   opacity: 1;
 }
 
-/* Subtle hairline brush ring when touching/hovering */
+/* Tiny subtle hairline ring on desktop mouse hover only (hidden on phones!) */
 .photo-cursor {
   position: absolute;
-  width: 92px;
-  height: 92px;
+  width: 44px;
+  height: 44px;
   left: var(--x);
   top: var(--y);
   transform: translate(-50%, -50%) scale(0.75);
   border-radius: 50%;
-  border: 1px solid rgba(255, 248, 228, 0.42);
-  box-shadow: 0 0 22px rgba(245, 236, 212, 0.22);
+  border: 1px solid rgba(255, 248, 228, 0.38);
+  box-shadow: 0 0 12px rgba(245, 236, 212, 0.16);
   opacity: 0;
   z-index: 6;
   pointer-events: none;
-  transition: opacity 0.28s, transform 0.35s var(--ease-ae);
+  transition: opacity 0.25s, transform 0.3s var(--ease-ae);
 }
 .photo-card.touching .photo-cursor {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
+}
+@media (hover: none), (pointer: coarse), (max-width: 640px) {
+  .photo-cursor { display: none !important; }
 }
 
 /* ---------------- Scene 4 · Showstopper Full-Moon Poster (Photo C) ---------------- */
