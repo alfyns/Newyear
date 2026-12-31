@@ -1,103 +1,356 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>For Rosemary, under the moon</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--m:#f3ead2;--n:#060a18;--r:#a3245a}
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--n);color:var(--m);font-family:Manrope,sans-serif;overflow-x:hidden;text-align:center}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#fx{z-index:5}
-section{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px}
-h1,h2,.q{font-family:'Cormorant Garamond',serif;font-weight:500;line-height:1.15}
-h2,.q{font-size:clamp(2rem,8vw,3.6rem)}.q{font-style:italic}
-p{line-height:1.7;max-width:32em}
-.rv{opacity:0;filter:blur(14px);transform:scale(1.08);transition:1.8s cubic-bezier(.2,.7,.2,1)}
-.on .rv{opacity:1;filter:none;transform:none}.on .rv:nth-child(2){transition-delay:.7s}.on .rv:nth-child(3){transition-delay:1.3s}
-button{font:600 1rem Manrope,sans-serif;color:var(--n);background:var(--m);border:0;border-radius:40px;padding:14px 28px;cursor:pointer;box-shadow:0 0 30px #f3ead255}
-button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid #8fa8d9}
-#intro{position:fixed;inset:0;z-index:9;background:var(--n);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:24px;transition:1.6s}
-#intro.go{opacity:0;visibility:hidden;transform:scale(1.3)}
-.title{width:min(92vw,640px);filter:drop-shadow(0 0 18px #f3ead2aa);animation:glow 4s ease-in-out infinite alternate}
-@keyframes glow{to{filter:drop-shadow(0 0 36px #ffe9a8)}}
-.ph{position:relative;width:min(92vw,52svh);aspect-ratio:900/1356;--rad:0%;--x:50%;--y:35%;touch-action:pan-y;-webkit-mask:linear-gradient(#000 85%,#0000);mask:linear-gradient(#000 85%,#0000)}
-.ph::before{content:"";position:absolute;inset:8% 0 30%;border-radius:50%;background:radial-gradient(#f3ead2aa,#8fa8d933 50%,#0000 70%)}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.ph .c{-webkit-mask:radial-gradient(circle at var(--x) var(--y),#000 var(--rad),#0000 calc(var(--rad) + 14%));mask:radial-gradient(circle at var(--x) var(--y),#000 var(--rad),#0000 calc(var(--rad) + 14%))}
-#count{display:flex;gap:18px}#count b{display:block;font:500 clamp(2.4rem,11vw,5rem) 'Cormorant Garamond',serif;font-variant-numeric:tabular-nums}
-.card{perspective:1200px;width:min(90vw,420px);height:470px;cursor:pointer}
-.in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:1.1s}
-.card.f .in{transform:rotateY(180deg)}
-.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid #f3ead244;border-radius:22px;background:#ffffff12;backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px}
-.back{transform:rotateY(180deg);background:#1a1026ee}
-input{width:min(90vw,380px);padding:14px 20px;border-radius:30px;border:1px solid #f3ead266;background:#ffffff14;color:var(--m);font:1rem Manrope,sans-serif}
-.lan{position:fixed;bottom:-120px;z-index:4;width:90px;min-height:110px;padding:12px 8px;border-radius:40% 40% 24% 24%;background:linear-gradient(#ffe9a8,#f08a2c);color:#3a1800;font-size:.72rem;overflow-wrap:anywhere;box-shadow:0 0 40px #ffb347;animation:up 9s ease-in forwards}
-@keyframes up{to{transform:translate(40px,-125svh) scale(.5);opacity:.3}}
-body::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 140px #000}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}.lan{animation-duration:9s!important}}
-</style></head><body>
-<canvas id="sky"></canvas><canvas id="fx"></canvas>
-<div id="intro"><p class="q">Rosemary,<br>the moon is beautiful,<br>isn’t it?</p><button id="start">Yes, it is</button></div>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>നീയും ഞാനും · For Rosemary, under the moon</title>
+  <meta name="description" content="A moonlight New Year 2027 greeting for Rosemary, made with love by Alfy. The moon is beautiful, isn’t it?">
+  <meta name="theme-color" content="#040712">
 
-<section><img class="title rv" src="img/title.webp" alt="Malayalam title calligraphy">
-<p class="rv">Happy New Year, ente Rosemary.</p><p class="rv">Thazhekku scroll cheyyu ↓</p></section>
+  <!-- Social share preview (WhatsApp / Instagram / iMessage) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="For Rosemary · The moon is beautiful, isn’t it?">
+  <meta property="og:description" content="A moonlight New Year 2027 greeting from Alfy — നീയും ഞാനും.">
+  <meta property="og:image" content="img/c-c.webp">
 
-<section><h2 class="rv">Ninne nokkumbol</h2>
-<div class="ph"><img src="img/a-bw.webp" alt="Alfy hugging Rosemary"><img class="c" src="img/a-c.webp" alt=""></div>
-<p>Photo-yil thottu nokku. Nee thodunnidathu niram varum.</p></section>
+  <!-- Fonts: luxury serif + clean editorial sans + Malayalam serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600&family=Noto+Serif+Malayalam:wght@400;500&display=swap" rel="stylesheet">
 
-<section><h2 class="rv">Nee koode ullappol</h2>
-<div class="ph"><img src="img/b-bw.webp" alt="Alfy and Rosemary selfie"><img class="c" src="img/b-c.webp" alt=""></div>
-<p>Ella divasavum kurachu koodi bhangiyullathaakunnu.</p></section>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fixed multi-layer atmospheric rendering pipeline -->
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
 
-<section><h2 class="rv">Nammal</h2>
-<div class="ph"><img src="img/c-bw.webp" alt="Alfy and Rosemary smiling at each other"><img class="c" src="img/c-c.webp" alt=""></div>
-<p>2027-ilum, athinu sheshavum.</p></section>
+  <!-- Anamorphic cinema bars (frame the opening like a movie) -->
+  <div class="letterbox top" aria-hidden="true"></div>
+  <div class="letterbox bottom" aria-hidden="true"></div>
 
-<section><h2 id="head">Puthiya varshathilekku</h2><div id="count"></div>
-<button id="show">Preview midnight</button></section>
+  <!-- Minimal Film HUD -->
+  <header class="hud" aria-label="Film controls">
+    <div class="brand" aria-label="Alfy and Rosemary 2027">
+      <span class="monogram">A <em>×</em> R</span>
+      <span class="hud-sep"></span>
+      <span class="hud-year">2027</span>
+    </div>
+    <button id="audioToggle" class="hud-btn" type="button" aria-label="Toggle song" aria-pressed="true">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="hud-btn-label">Sound</span>
+    </button>
+  </header>
 
-<section><div class="card" tabindex="0" role="button" aria-label="Open the letter"><div class="in">
-<div class="side"><h2>Oru kathu</h2><p>Thurakkan thodu</p></div>
-<div class="side back"><p class="q" style="font-size:1.7rem">Dear Rosemary,</p><p>Annu njan chandrane kurichu paranjathu orma undo? Innum athu thanne parayanullu. The moon is beautiful, isn’t it?</p><p>2027-il ninte ella swapnangalum poovaniyatte. Athinellam koode njan undaakum.</p><p class="q" style="font-size:1.6rem">With all my love,<br>Alfy</p></div></div></div></section>
+  <!-- Fixed Live Spotify-Style Lyrics Backdrop (Starts foreground & blends behind site as you scroll!) -->
+  <div id="spotifyBg" class="spotify-bg" aria-hidden="true">
+    <div class="spotify-bg-wash"></div>
+    <div class="spotify-viewport" id="lyricsViewport">
+      <div class="spotify-list" id="lyricsList" role="list" aria-label="Synced song lyrics"></div>
+    </div>
+  </div>
 
-<section><h2 class="rv">Oru wish parathu</h2><input id="wish" maxlength="50" placeholder="Ninte 2027 wish" aria-label="Your wish">
-<button id="send">Release to the sky</button></section>
-<script>
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),R=Math.random;
-const sky=$('#sky'),fx=$('#fx'),s=sky.getContext('2d'),f=fx.getContext('2d');let W,H,stars=[],sp=[],px=0,py=0,ac;
-function size(){const d=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;for(const c of[sky,fx]){c.width=W*d;c.height=H*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}stars=Array.from({length:170},()=>[R()*W,R()*H,R()*1.4+.2,R()*7])}
-size();addEventListener('resize',size);
-function moon(t){
- const p=scrollY/(document.body.scrollHeight-H||1),r=Math.min(W,H)*(.13+p*.07),x=W*(.8-p*.3)+px*14,y=H*(.14+Math.sin(p*3)*.06)+py*10;
- s.clearRect(0,0,W,H);
- for(const [a,b,c,o] of stars){s.globalAlpha=.4+.5*Math.sin(t/700+o);s.fillStyle='#fff';s.beginPath();s.arc(a+px*c*8,(b-scrollY*c*.08%H+H)%H,c,0,7);s.fill()}
- s.globalAlpha=1;let g=s.createRadialGradient(x,y,r*.8,x,y,r*4);g.addColorStop(0,'#f3ead255');g.addColorStop(1,'#f3ead200');s.fillStyle=g;s.fillRect(0,0,W,H);
- g=s.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#fffdf2');g.addColorStop(1,'#d9ccaa');s.fillStyle=g;s.beginPath();s.arc(x,y,r,0,7);s.fill();
- s.fillStyle='#a8997833';for(const [a,b,c] of[[-.3,-.2,.25],[.25,.1,.18],[-.05,.45,.14],[.4,-.4,.1],[-.5,.25,.09]]){s.beginPath();s.arc(x+a*r,y+b*r,c*r,0,7);s.fill()}
-}
-function burst(x,y){const c=['#ffd700','#ff2a5f','#f3ead2','#8fa8d9'][R()*4|0];for(let i=0;i<70;i++){const a=R()*7,v=R()*4.5+.5;sp.push({x,y,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1,c})}chime(300+R()*500)}
-function frame(t){
- moon(t);f.globalCompositeOperation='destination-out';f.fillStyle='#0004';f.fillRect(0,0,W,H);f.globalCompositeOperation='lighter';
- sp=sp.filter(q=>(q.l-=.013)>0);for(const q of sp){q.x+=q.u;q.y+=q.v;q.u*=.98;q.v=q.v*.98+.045;f.globalAlpha=q.l;f.fillStyle=q.c;f.beginPath();f.arc(q.x,q.y,2,0,7);f.fill()}
- f.globalAlpha=1;
- $$('.ph').forEach(e=>{const b=e.getBoundingClientRect(),k=(H*.55-b.top)/(H*.45);e.style.setProperty('--rad',(e.touch?22:Math.max(0,Math.min(1,k))*130)+'%')});
- requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
-$$('.ph').forEach(e=>{e.onpointermove=e.onpointerdown=v=>{const b=e.getBoundingClientRect();e.touch=1;e.style.setProperty('--x',(v.clientX-b.left)/b.width*100+'%');e.style.setProperty('--y',(v.clientY-b.top)/b.height*100+'%')};
- e.onpointerleave=e.onpointerup=e.onpointercancel=()=>{e.touch=0;e.style.setProperty('--x','50%');e.style.setProperty('--y','35%')}});
-function chime(n,d=1.6,w=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=n;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
-const io=new IntersectionObserver(a=>a.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.3});
-$('#intro').querySelector('button').onclick=()=>{try{ac=new AudioContext();[523,659,784,1047].forEach((n,i)=>chime(n,2.5,i*.35))}catch(e){}$('#intro').classList.add('go');$$('section').forEach(e=>io.observe(e))};
-let party;
-function celebrate(){$('#head').textContent='Happy New Year 2027, Rosemary!';$('#head').scrollIntoView({behavior:'smooth',block:'center'});clearInterval(party);let n=0;party=setInterval(()=>{burst(W*(.1+R()*.8),H*(.1+R()*.5));if(++n>30)clearInterval(party)},350)}
-const end=new Date(2027,0,1);let done=Date.now()>=end;if(done)$('#head').textContent='Happy New Year 2027, Rosemary!';
-function tick(){const t=Math.max(0,end-Date.now())/1000|0;$('#count').innerHTML=[['days',t/86400|0],['hours',t/3600%24|0],['min',t/60%60|0],['sec',t%60]].map(([k,v])=>`<div><b>${String(v).padStart(2,'0')}</b>${k}</div>`).join('');if(!t&&!done){done=1;$('#intro').classList.add('go');$$('section').forEach(e=>io.observe(e));celebrate()}}
-tick();setInterval(tick,1000);
-$('#show').onclick=celebrate;
-const card=$('.card');card.onclick=()=>card.classList.toggle('f');card.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();card.click()}};
-$('#send').onclick=()=>{const d=document.createElement('div');d.className='lan';d.textContent=$('#wish').value.trim()||'Nammal, ennum';d.style.left=20+R()*(W-130)+'px';document.body.append(d);setTimeout(()=>d.remove(),9000);$('#wish').value='';burst(W/2,H*.4)};
-addEventListener('pointermove',e=>{px=e.clientX/W-.5;py=e.clientY/H-.5});
-addEventListener('click',e=>{if(!e.target.closest('button,input,.card,#intro'))burst(e.clientX,e.clientY)});
-</script></body></html>
+  <!-- Sleek Minimal Spotify-Style Bottom Player Bar -->
+  <div id="miniPlayer" class="mini-player" aria-label="Song player">
+    <div class="mp-info">
+      <span class="mp-dot" aria-hidden="true"></span>
+      <div class="mp-text">
+        <span class="mp-title">Spend It With You</span>
+        <span class="mp-artist">Kodaline</span>
+      </div>
+    </div>
+    <div class="mp-center">
+      <div class="mp-progress" aria-hidden="true"><i id="lyricsProgress"></i></div>
+      <div class="mp-times" aria-hidden="true"><span id="mpCur">0:00</span><span id="mpDur">0:52</span></div>
+    </div>
+    <button id="lyricsPlayBtn" class="mp-play" type="button" aria-label="Play or pause song">
+      <svg class="ic-play" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="ic-pause" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    </button>
+  </div>
+
+  <!-- Vertical chapter navigation rail -->
+  <nav class="rail" aria-label="Scene navigation">
+    <a href="#lyrics-open" class="rail-dot active" data-scene="lyrics-open" aria-label="Lyrics"><span>Lyrics</span></a>
+    <a href="#hero" class="rail-dot" data-scene="hero" aria-label="Title"><span>Title</span></a>
+    <a href="#scene-1" class="rail-dot" data-scene="scene-1" aria-label="Scene I: Ninne nokkumbol"><span>01</span></a>
+    <a href="#scene-2" class="rail-dot" data-scene="scene-2" aria-label="Scene II: Nee koode ullappol"><span>02</span></a>
+    <a href="#scene-3" class="rail-dot" data-scene="scene-3" aria-label="Scene III: Nammal"><span>03</span></a>
+    <a href="#countdown" class="rail-dot" data-scene="countdown" aria-label="Midnight 2027"><span>00:00</span></a>
+    <a href="#letter" class="rail-dot" data-scene="letter" aria-label="Letter"><span>Letter</span></a>
+    <a href="#wish" class="rail-dot" data-scene="wish" aria-label="Make a wish"><span>Wish</span></a>
+  </nav>
+
+  <!-- Sky lantern container -->
+  <div id="lanternLayer" aria-hidden="true"></div>
+
+  <!-- Subtle floating toast for subtle prompts / lantern confirmation -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- SCENE 0 · Opening Curtain / Cold Open -->
+  <div id="intro" role="dialog" aria-modal="true" aria-label="Opening message for Rosemary">
+    <div class="intro-aura" aria-hidden="true"></div>
+    <div class="intro-inner">
+      <p class="eyebrow intro-el">Under the Same Moon · 31 Dec 2026</p>
+      <div class="intro-crescent" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="54" height="54" fill="none">
+          <defs>
+            <linearGradient id="crG" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff8e3"/>
+              <stop offset="100%" stop-color="#b9cae8"/>
+            </linearGradient>
+          </defs>
+          <path d="M51 12.5A29 29 0 1 0 67.5 51 23 23 0 0 1 51 12.5Z" fill="url(#crG)"/>
+        </svg>
+      </div>
+      <h1 class="intro-quote intro-el">
+        <span>Rosemary,</span>
+        <span><em>the moon is beautiful,</em></span>
+        <span><em>isn’t it?</em></span>
+      </h1>
+      <p class="intro-ml intro-el" lang="ml">“നിലാവ് എത്ര മനോഹരമാണ്, അല്ലേ?”</p>
+      <p class="intro-sub intro-el">In other words — I love you, then and always.</p>
+      <button id="start" class="btn-moon intro-el" type="button">
+        <span class="btn-glow" aria-hidden="true"></span>
+        <span>Yes, it is</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+      <p class="intro-hint intro-el">Best experienced with sound on · Tap anywhere to spark the sky</p>
+    </div>
+  </div>
+
+  <main id="film">
+    <!-- SCENE 0.5 · Full-Screen Spotify Lyrics Opening Anchor (smoothly blends into bg as you scroll!) -->
+    <section id="lyrics-open" class="scene lyrics-open-scene" data-phase="0.14" aria-label="Spend It With You lyrics">
+      <a href="#hero" class="scroll-cue lyrics-cue" aria-label="Scroll to continue">
+        <span>Scroll to continue</span>
+        <span class="scroll-line" aria-hidden="true"><i></i></span>
+      </a>
+    </section>
+
+    <!-- SCENE 1 · Main Title Card ("നീയും ഞാനും" — clean original glowing style) -->
+    <section id="hero" class="scene hero-scene" data-phase="0.18">
+      <div class="hero-content">
+        <img class="title rv" src="img/title.webp" alt="Malayalam title calligraphy" width="1020" height="465">
+        <p class="hero-lead rv">Happy New Year, Rosemary.</p>
+      </div>
+
+      <a href="#scene-1" class="scroll-cue rv" aria-label="Scroll to Scene 1">
+        <span>Scroll to begin</span>
+        <span class="scroll-line" aria-hidden="true"><i></i></span>
+      </a>
+    </section>
+
+    <!-- SCENE 2 · Chapter I — Photo A (Right/Bottom edges anchored flush into moonlight frame) -->
+    <section id="scene-1" class="scene spread-scene" data-phase="0.42">
+      <div class="spread">
+        <div class="spread-text">
+          <h2 class="rv">Ninne<br><em>nokkumbol</em></h2>
+          <p class="poem-ml rv" lang="ml">നിന്നെ നോക്കുമ്പോൾ…</p>
+          <p class="copy rv">
+            The world slows down to a single breath. Move your cursor or touch the portrait — where you touch, the night turns into colour.
+          </p>
+        </div>
+
+        <div class="spread-media rv">
+          <div class="photo-wrap">
+            <figure class="photo-card card-a" tabindex="0" aria-label="Alfy hugging Rosemary portrait — touch to reveal colour">
+              <div class="frame-rim" aria-hidden="true"></div>
+              <div class="photo-bg-glow glow-a" aria-hidden="true"></div>
+              <div class="photo-stage stage-a">
+                <img class="img-bw" src="img/a-bw.webp" alt="Alfy hugging Rosemary in black and white" width="900" height="1356" loading="eager">
+                <img class="img-c" src="img/a-c.webp" alt="Alfy hugging Rosemary in colour" width="900" height="1356" loading="eager">
+              </div>
+              <div class="photo-mist" aria-hidden="true"></div>
+              <div class="photo-sheen" aria-hidden="true"></div>
+              <div class="photo-cursor" aria-hidden="true"></div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3 · Chapter II — Photo B (Both Left/Right & Bottom anchored cleanly edge-to-edge) -->
+    <section id="scene-2" class="scene spread-scene flip" data-phase="0.68">
+      <div class="spread">
+        <div class="spread-text">
+          <h2 class="rv">Nee koode<br><em>ullappol</em></h2>
+          <p class="poem-ml rv" lang="ml">നീ കൂടെ ഉള്ളപ്പോൾ…</p>
+          <p class="copy rv">
+            Even the ordinary days feel like scenes worth keeping forever. Your laugh, your calm presence, the way everything feels lighter the second you’re beside me.
+          </p>
+        </div>
+
+        <div class="spread-media rv">
+          <div class="photo-wrap">
+            <figure class="photo-card card-b" tabindex="0" aria-label="Alfy and Rosemary selfie — touch to reveal colour">
+              <div class="frame-rim" aria-hidden="true"></div>
+              <div class="photo-bg-glow glow-b" aria-hidden="true"></div>
+              <div class="photo-stage stage-b">
+                <img class="img-bw" src="img/b-bw.webp" alt="Alfy and Rosemary smiling selfie in black and white" width="900" height="1356" loading="eager">
+                <img class="img-c" src="img/b-c.webp" alt="Alfy and Rosemary smiling selfie in colour" width="900" height="1356" loading="eager">
+              </div>
+              <div class="photo-mist" aria-hidden="true"></div>
+              <div class="photo-sheen" aria-hidden="true"></div>
+              <div class="photo-cursor" aria-hidden="true"></div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4 · Chapter III — Photo C (Showstopper Poster: Free-standing before a Giant Full Moon & Mist!) -->
+    <section id="scene-3" class="scene poster-scene" data-phase="1.0">
+      <div class="poster-header">
+        <h2 class="poster-title rv"><em>Nammal</em></h2>
+        <p class="copy center rv">2027-ilum, athinu sheshavum — always under the same moon.</p>
+      </div>
+
+      <div class="poster-stage rv">
+        <!-- Dedicated luminous full moon rising right behind them (awakens on touch!) -->
+        <div class="poster-moon" aria-hidden="true">
+          <div class="poster-moon-corona"></div>
+          <div class="poster-moon-ring"></div>
+          <div class="poster-moon-ring r2"></div>
+          <div class="poster-moon-disc"></div>
+          <!-- Delicate constellation arc revealed softly when touched -->
+          <svg class="poster-constellation" viewBox="0 0 420 210" fill="none">
+            <path d="M46 150 Q 112 68 210 42 T 374 150" stroke="url(#constG)" stroke-width="0.9" stroke-dasharray="3 5"/>
+            <defs>
+              <linearGradient id="constG" x1="40" y1="150" x2="380" y2="150" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f5ecd4" stop-opacity="0"/>
+                <stop offset="28%" stop-color="#ffe7b0" stop-opacity="0.85"/>
+                <stop offset="50%" stop-color="#fff8e8" stop-opacity="1"/>
+                <stop offset="72%" stop-color="#f09bb8" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#f5ecd4" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <circle cx="96" cy="96" r="2.2" fill="#fff7e2"/>
+            <circle cx="152" cy="58" r="1.8" fill="#ffe0a3"/>
+            <circle cx="210" cy="42" r="3" fill="#fffdf6"/>
+            <circle cx="268" cy="58" r="1.8" fill="#f3a6c1"/>
+            <circle cx="324" cy="96" r="2.2" fill="#fff7e2"/>
+          </svg>
+        </div>
+
+        <!-- Soft floating moon-petals & golden sparks spawned on touch -->
+        <div id="nammalParticles" class="nammal-particles" aria-hidden="true"></div>
+
+        <figure class="photo-card card-c poster-figure" tabindex="0" aria-label="Alfy and Rosemary smiling at each other under the full moon">
+          <div class="photo-stage stage-c">
+            <img class="img-bw" src="img/c-bw.webp" alt="Alfy and Rosemary looking at each other in black and white" width="900" height="1356" loading="eager">
+            <img class="img-c" src="img/c-c.webp" alt="Alfy and Rosemary looking at each other in colour" width="900" height="1356" loading="eager">
+          </div>
+          <div class="photo-cursor" aria-hidden="true"></div>
+        </figure>
+
+        <!-- Layered cinematic moonlit mist seamlessly dissolving the bottom edge -->
+        <div class="cloud-bank" aria-hidden="true">
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-2"></div>
+          <div class="cloud cloud-3"></div>
+          <div class="cloud-fade"></div>
+        </div>
+      </div>
+
+      <div class="poster-controls rv">
+        <p id="nammalCaption" class="poster-caption"><em>“The moon is beautiful, isn’t it?”</em> — Touch us to awaken the moon.</p>
+      </div>
+    </section>
+
+    <!-- SCENE 5 · Midnight 2027 Countdown & Celebration -->
+    <section id="countdown" class="scene count-scene" data-phase="1.0">
+      <p class="chapter center rv"><span class="ch-line"></span><span>Midnight · 01 Jan 2027</span><span class="ch-line"></span></p>
+      <h2 id="head" class="count-title rv">Puthiya varshathilekku</h2>
+      <p id="subhead" class="copy center rv">Counting down the final moments until we step into 2027 together.</p>
+
+      <div id="count" class="count-grid rv" aria-live="off"></div>
+
+      <div class="count-actions rv">
+        <button id="show" class="btn-moon" type="button">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span id="showLabel">Preview midnight</span>
+        </button>
+        <p class="tiny-note">Tap anywhere on the night sky to launch fireworks</p>
+      </div>
+    </section>
+
+    <!-- SCENE 6 · Wax-Sealed Moonlight Letter -->
+    <section id="letter" class="scene letter-scene" data-phase="0.92">
+      <p class="chapter center rv"><span class="ch-line"></span><span>Sealed Under Moonlight</span><span class="ch-line"></span></p>
+
+      <div class="card-perspective rv">
+        <div class="card" tabindex="0" role="button" aria-label="Open the letter from Alfy" aria-expanded="false">
+          <div class="card-inner">
+            <!-- Front Envelope -->
+            <div class="card-face card-front">
+              <div class="envelope-lines" aria-hidden="true"></div>
+              <p class="eyebrow small">For Rosemary</p>
+              <h2 class="env-title">Oru kathu</h2>
+              <div class="wax-seal" aria-hidden="true">
+                <span class="seal-ring"></span>
+                <svg viewBox="0 0 60 60" width="28" height="28" fill="none">
+                  <path d="M37 11a20 20 0 1 0 12 29 15.5 15.5 0 0 1-12-29Z" fill="#f7ebd0"/>
+                </svg>
+              </div>
+              <p class="env-hint">Tap to break the seal &amp; read</p>
+              <p class="env-from">From Alfy · 31 Dec 2026</p>
+            </div>
+
+            <!-- Back Letter -->
+            <div class="card-face card-back">
+              <div class="letter-frame" aria-hidden="true"></div>
+              <p class="letter-salutation">Dear Rosemary,</p>
+              <div class="letter-body">
+                <p>Annu njan chandrane kurichu paranjathu orma undo? Innum athu thanne parayanullu — <em>“The moon is beautiful, isn’t it?”</em></p>
+                <p>You turned ordinary moments into my favourite memories, and gave every quiet night a little more light.</p>
+                <p>2027-il ninte ella swapnangalum saadhikkatte. Eppozhum njan undavum.</p>
+              </div>
+              <div class="letter-sign">
+                <span>With all my love,</span>
+                <span>Icha</span>
+              </div>
+              <p class="letter-close-hint">Tap to close envelope</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 7 · Sky Lantern Wish Release & End Credits -->
+    <section id="wish" class="scene wish-scene" data-phase="0.78">
+      <h2 class="rv">Make a <em>wish</em></h2>
+      <p class="copy center rv">Write a quiet wish for 2027 and watch it drift into the midnight sky.</p>
+
+      <form id="wishForm" class="wish-form rv" autocomplete="off">
+        <input id="wishInput" type="text" maxlength="54" placeholder="Ninte 2027 wish…" aria-label="Write your 2027 wish">
+        <button id="send" class="btn-moon" type="submit">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span>Release to the sky</span>
+        </button>
+      </form>
+
+      <div id="wishArchive" class="wish-archive rv" aria-label="Released wishes"></div>
+
+      <!-- Cinematic End Credits -->
+      <footer class="credits rv">
+        <div class="hero-divider small" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 20 20" width="10" height="10" fill="currentColor"><path d="M10 1l2.2 6.8L19 10l-6.8 2.2L10 19l-2.2-6.8L1 10l6.8-2.2z"/></svg>
+          <span></span>
+        </div>
+        <p class="credits-line">Made with love by <strong>Alfy</strong> · For <strong>Rosemary</strong></p>
+        <p class="credits-sub"><em>Tsuki ga kirei</em> · Under the moon · 2027</p>
+        <button id="replay" class="btn-ghost" type="button">From the beginning</button>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Background song: plays only the selected chorus excerpt (19.2s – 71.5s) -->
+  <audio id="bgMusic" src="audio/spend-it-with-you.mp3" preload="auto"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
